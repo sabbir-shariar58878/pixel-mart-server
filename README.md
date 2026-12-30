@@ -4,7 +4,7 @@ Backend API for **PixelMart – Digital Product Marketplace**, a multi-vendor
 marketplace where creators sell digital products (templates, UI kits, graphics,
 fonts, code snippets and more) and buyers purchase them securely with Stripe.
 
--
+- **Live URL:** https://pixel-mart-server.vercel.app
 - **Client repo:** the Next.js frontend (PixelMart) that consumes this API
 
 ---
