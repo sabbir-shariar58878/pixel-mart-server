@@ -1,7 +1,9 @@
+js
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { connectDB } from "./config.js";
+
 import sellerRoutes from "./routes/sellerRoutes.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -16,37 +18,37 @@ dotenv.config();
 
 const app = express();
 
-// CORS Configuration — CLIENT_URL may list several origins separated by
-// commas (e.g. the production frontend plus a preview deployment). Requests
-// without an Origin header (server-to-server, health checks) are allowed.
+// Allowed Frontend Origins
 const allowedOrigins = [
-    // Always allow local development alongside the configured origins.
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    ...(process.env.CLIENT_URL || "http://localhost:3000")
+    "https://pixel-mart-clyent-45ihy50g8-sabbirshariar61-3877.vercel.app",
+
+    ...(process.env.CLIENT_URL || "")
         .split(",")
         .map((origin) => origin.trim().replace(/\/+$/, ""))
         .filter(Boolean),
 ];
 
+// CORS Configuration
 app.use(
     cors({
         origin: (origin, callback) => {
             if (!origin || allowedOrigins.includes(origin)) {
-                callback(null, true);
-                return;
+                return callback(null, true);
             }
 
-            callback(new Error(`CORS blocked for origin: ${origin}`));
+            console.error("Blocked Origin:", origin);
+            return callback(new Error(`CORS blocked for origin: ${origin}`));
         },
         credentials: true,
     })
 );
 
-// Stripe webhook MUST come before express.json()
+// Stripe Webhook
 app.use("/api/stripe", stripeWebhookRoutes);
 
-// Parse JSON requests
+// JSON Middleware
 app.use(express.json());
 
 // API Routes
@@ -64,8 +66,14 @@ app.get("/", (req, res) => {
     res.send("PixelMart Server is Running!");
 });
 
-// Unknown API routes answer with JSON — clients never have to parse an
-// HTML "Cannot GET ..." page for a missing endpoint.
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "PixelMart Server is Healthy!",
+    });
+});
+
+// Unknown API Routes
 app.use("/api", (req, res) => {
     res.status(404).json({
         success: false,
@@ -73,9 +81,7 @@ app.use("/api", (req, res) => {
     });
 });
 
-// Global error handler — malformed JSON bodies, CORS rejections and any
-// unexpected failure always return JSON instead of an HTML stack page.
-// eslint-disable-next-line no-unused-vars
+// Global Error Handler
 app.use((err, req, res, next) => {
     if (err?.type === "entity.parse.failed") {
         return res.status(400).json({
@@ -84,21 +90,22 @@ app.use((err, req, res, next) => {
         });
     }
 
-    if (typeof err?.message === "string" && err.message.startsWith("CORS")) {
+    if (err?.message?.startsWith("CORS")) {
         return res.status(403).json({
             success: false,
             message: "CORS policy denied this request.",
         });
     }
 
-    console.error("Unhandled request error:", err);
+    console.error("Server Error:", err);
 
     return res.status(500).json({
         success: false,
-        message: "Something went wrong on the server.",
+        message: "Internal Server Error.",
     });
 });
 
+// Server Port
 const PORT = process.env.PORT || 5000;
 
 // Start Server
@@ -108,6 +115,7 @@ const startServer = async () => {
 
         app.listen(PORT, () => {
             console.log(`PixelMart server is running on port ${PORT}`);
+            console.log("Allowed Origins:", allowedOrigins);
         });
     } catch (error) {
         console.error("Server startup failed:", error);
