@@ -1,4 +1,3 @@
-js
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -22,7 +21,7 @@ const app = express();
 const allowedOrigins = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "https://pixel-mart-clyent-45ihy50g8-sabbirshariar61-3877.vercel.app",
+    "https://pixel-mart1-client.vercel.app",
 
     ...(process.env.CLIENT_URL || "")
         .split(",")
